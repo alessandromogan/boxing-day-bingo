@@ -17,22 +17,23 @@ function useSecond() {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-export default function Clock({ notify }) {
-  const st = clockStatus(useSecond());
+export default function Clock({ notify, firstDay = 1 }) {
+  const st = clockStatus(useSecond(), firstDay);
   const info = () => notify('Scheduled: 10:30 start · lunch 12:30 · tea 15:10 · stumps 17:30');
 
   if (st.kind === 'countdown') {
     const t = splitTime(st.remaining);
+    const label = st.day === 1 ? 'Boxing Day' : `Day ${st.day}, ${25 + st.day} Dec`;
     const units = [['DAYS', t.days], ['HRS', t.hours], ['MIN', t.mins], ['SEC', t.secs]];
     return (
       <button className="countdown" onClick={info}
-        aria-label={`${t.days} days, ${t.hours} hours, ${t.mins} minutes until Boxing Day first ball`}>
+        aria-label={`${t.days} days, ${t.hours} hours, ${t.mins} minutes until ${label}`}>
         <span className="cd-units" aria-hidden>
           {units.map(([label, v], i) => (
             <span key={label} className="cd-unit"><b>{i === 0 ? v : pad(v)}</b><small>{label}</small></span>
           ))}
         </span>
-        <span className="cd-label" aria-hidden>until Boxing Day 🏏 first ball 10:30</span>
+        <span className="cd-label" aria-hidden>until {label} 🏏 first ball 10:30</span>
       </button>
     );
   }

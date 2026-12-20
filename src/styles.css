@@ -334,3 +334,14 @@ h3 { font-size: 18px; margin: 0 0 10px; font-weight: 900; text-transform: upperc
 .cd-unit b { font-size: 32px; font-weight: 900; color: var(--gold); }
 .cd-unit small { font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-top: 3px; }
 .cd-label { font-size: 14px; font-weight: 700; opacity: 0.9; }
+
+/* ---------- v4: my days ---------- */
+.switch-row.col { flex-direction: column; align-items: stretch; }
+.day-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.day-picks button {
+  min-height: 56px; border-radius: 12px; border: 3px solid var(--edge); background: var(--bg);
+  font-weight: 900; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.day-picks button small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.day-picks button.on { background: var(--green); border-color: var(--green); color: #fff; }
+.day-picks button.on small { color: var(--gold); }

@@ -17,10 +17,20 @@ export const emptyDay = () => ({
   log: []
 });
 
+export const DEFAULT_MY_DAYS = [2, 3, 4, 5];
+
+// Which day tab to open: today's Test day if you're going, else your next day, else the saved one.
+export function pickDay(myDays, saved) {
+  const today = testDayToday();
+  if (today) return myDays.find((d) => d >= today) ?? myDays[myDays.length - 1];
+  return myDays.includes(saved) ? saved : myDays[0];
+}
+
 export function initialState() {
   return {
     version: 1,
-    day: testDayToday() || 1,
+    day: pickDay(DEFAULT_MY_DAYS, 2),
+    myDays: DEFAULT_MY_DAYS, // the days you're at the ground
     session: guessSession(),
     theme: 'sun',
     custom: [],          // the player's own bingo squares
@@ -49,9 +59,13 @@ export function load() {
         log: day.log || []
       };
     }
+    // Saves from before "My days" existed: going Days 2–5, so clear anything on Day 1.
+    let myDays = Array.isArray(s.myDays) && s.myDays.length ? [...s.myDays].sort() : null;
+    if (!myDays) { myDays = DEFAULT_MY_DAYS; base.days[1] = emptyDay(); }
     return {
       ...base,
-      day: testDayToday() || s.day || 1,
+      day: pickDay(myDays, s.day),
+      myDays,
       theme: s.theme || 'sun',
       custom: Array.isArray(s.custom) ? s.custom : [],
       group: s.group || null,

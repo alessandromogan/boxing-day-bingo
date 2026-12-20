@@ -11,7 +11,7 @@ A play-along companion game for a day at the Boxing Day Test at the MCG. It does
 - **Play with mates**: start or join a game with a 5-letter code. Everyone on the code gets the same squares each session in their own layout, so lines land differently. It works offline: the code does the matching.
 - **Live clock**: before the Test, a days / hours / minutes / seconds countdown to the Boxing Day first ball (10:30, 26 Dec). During the Test, a to-the-second countdown to lunch, tea and stumps, using the scheduled MCG times on Melbourne time.
 - **Reminders**: water every hour and sunscreen every 2 hours during play on Test days, shown while the app is open (⚙️ to turn off).
-- From 26 to 30 December the app opens on the matching Test day (27 Dec = Day 2).
+- **My days** (⚙️): choose the days you are at the ground (default Days 2–5). Hidden days are cleared. The countdown targets your first day, reminders only show on your days, and from 26 to 30 December the app opens on today's day (or your next one).
 
 Days 1–5 are saved separately in `localStorage`. The app works offline after the first visit (PWA, service worker precache). It has a ☀️ sun mode (high-contrast light) and a 🌙 night mode for the evening session.
 

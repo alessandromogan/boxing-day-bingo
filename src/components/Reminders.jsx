@@ -9,9 +9,9 @@ export const REMINDERS = {
 
 // Shows a nudge while the app is open during play. Phones don't run web apps in the
 // background, so these only appear when you open the app.
-export default function Reminders({ reminders, now, set }) {
-  // Only on Test days (26–30 Dec), during play hours.
-  const live = reminders.on && testDayToday(new Date(now)) != null && duringPlayHours(new Date(now));
+export default function Reminders({ reminders, now, set, myDays }) {
+  // Only on the Test days you're at the ground, during play hours.
+  const live = reminders.on && myDays.includes(testDayToday(new Date(now))) && duringPlayHours(new Date(now));
 
   useEffect(() => {
     if (!live) return;

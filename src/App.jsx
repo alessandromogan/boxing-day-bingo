@@ -50,6 +50,20 @@ export default function App() {
     if (party) { confetti({ big }); buzz(big ? [80, 60, 80, 60, 200] : [60, 40, 120]); }
   }, []);
 
+  const toggleDay = (d) => {
+    const on = state.myDays.includes(d);
+    if (on && state.myDays.length === 1) return notify('Keep at least one day');
+    if (on) {
+      const used = JSON.stringify(state.days[d]) !== JSON.stringify(emptyDay());
+      if (used && !confirm(`Hide Day ${d}? Everything saved for Day ${d} will be cleared.`)) return;
+    }
+    set((n) => {
+      n.myDays = on ? n.myDays.filter((x) => x !== d) : [...n.myDays, d].sort();
+      if (on) n.days[d] = emptyDay();
+      if (!n.myDays.includes(n.day)) n.day = n.myDays.find((x) => x > d) ?? n.myDays[n.myDays.length - 1];
+    });
+  };
+
   const day = state.days[state.day];
   const showSession = tab === 'bingo' || tab === 'predict';
   const props = { day, dayNum: state.day, session: state.session, updateDay, notify, app: state, set };
@@ -70,17 +84,17 @@ export default function App() {
             <button className="icon-btn" aria-label="Settings" onClick={() => setSettings(true)}>⚙️</button>
           </div>
         </div>
-        <nav className="days" aria-label="Test day">
-          {DAYS.map((d) => (
+        <nav className="days" aria-label="Test day" style={{ gridTemplateColumns: `repeat(${state.myDays.length}, 1fr)` }}>
+          {state.myDays.map((d) => (
             <button key={d} className={d === state.day ? 'on' : ''} aria-pressed={d === state.day}
               onClick={() => set((n) => { n.day = d; })}>
               Day {d}
             </button>
           ))}
         </nav>
-        <Clock notify={notify} />
+        <Clock notify={notify} firstDay={state.myDays[0]} />
       </header>
-      <Reminders reminders={state.reminders} now={now} set={set} />
+      <Reminders reminders={state.reminders} now={now} set={set} myDays={state.myDays} />
 
       {showSession && (
         <div className="sessions" role="tablist" aria-label="Session">
@@ -104,6 +118,19 @@ export default function App() {
 
       {settings && (
         <Sheet title="⚙️ Settings" onClose={() => setSettings(false)}>
+          <div className="switch-row col">
+            <span><b>My days</b><small>The days you're at the ground. Hiding a day clears anything saved for it.</small></span>
+            <div className="day-picks">
+              {DAYS.map((d) => {
+                const on = state.myDays.includes(d);
+                return (
+                  <button key={d} className={on ? 'on' : ''} aria-pressed={on} onClick={() => toggleDay(d)}>
+                    Day {d}<small>{25 + d} Dec</small>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <label className="switch-row">
             <span><b>Water & sunscreen reminders</b><small>Water every hour, sunscreen every 2 hours, during play. They pop up while the app is open.</small></span>
             <input type="checkbox" role="switch" checked={state.reminders.on}

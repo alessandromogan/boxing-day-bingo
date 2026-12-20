@@ -36,16 +36,18 @@ const testOver = (year) => Date.UTC(year, 11, 30, 6, 30);
 
 /**
  * What the header clock shows right now:
- * - before the Test (or after it ends): a countdown to next Boxing Day's first ball
+ * - before your first day (or after the Test ends): a countdown to your first day's first ball
  * - during the Test: the next scheduled break, with seconds remaining
  */
-export function clockStatus(date = new Date()) {
+export function clockStatus(date = new Date(), firstDay = 1) {
   const now = date.getTime();
   const { year, secs: t } = melbourne(date);
-  const thisYear = firstBall(year);
+  // Count down to the first ball of the first day you're going.
+  const start = (y) => firstBall(y) + (firstDay - 1) * 86400000;
+  const thisYear = start(year);
   if (now < thisYear || now >= testOver(year)) {
-    const target = now < thisYear ? thisYear : firstBall(year + 1);
-    return { kind: 'countdown', remaining: Math.max(0, Math.floor((target - now) / 1000)) };
+    const target = now < thisYear ? thisYear : start(year + 1);
+    return { kind: 'countdown', day: firstDay, remaining: Math.max(0, Math.floor((target - now) / 1000)) };
   }
   const S = Object.fromEntries(Object.entries(SCHEDULE).map(([k, m]) => [k, m * 60]));
   const at = (icon, label, until) => ({ kind: 'break', icon, label, remaining: until - t });
