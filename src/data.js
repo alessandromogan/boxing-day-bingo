@@ -17,7 +17,7 @@ export const POOL = [
   'DRS review overturned', 'DRS review wasted', "Umpire's call", 'Third umpire run-out check',
   'Helmet check after a blow', 'Snicko shown on big screen', 'Umpire hit by the ball',
   // Crowd & ground
-  'Mexican wave', 'Beach ball confiscated', 'Streaker / pitch invader', 'Bay 13 chant',
+  'Mexican wave', 'Beach ball confiscated', 'Beer snake', 'Bay 13 chant',
   'Fielder signs autographs', 'Fancy dress on big screen', 'Santa hat on big screen',
   'Seagull stops play', 'Drink spilled on a six', 'Barmy Army trumpet',
   'Crowd sings a fielder\'s name', 'Dance cam during drinks', 'Sight-screen delay',
