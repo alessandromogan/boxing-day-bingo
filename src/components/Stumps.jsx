@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { summarise, shareImage, drawSummary } from '../summary.js';
-import { timeStamp } from '../game.js';
+import { timeStamp, SCORING } from '../game.js';
 
-export default function Stumps({ day, dayNum, notify, resetDay }) {
+export default function Stumps({ day, dayNum, notify, resetDay, app }) {
+  const group = app.group;
   const sum = useMemo(() => summarise(day), [day]);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -10,7 +11,7 @@ export default function Stumps({ day, dayNum, notify, resetDay }) {
   const share = async () => {
     setBusy(true);
     try {
-      const r = await shareImage(dayNum, sum);
+      const r = await shareImage(dayNum, sum, group);
       if (r === 'downloaded') notify('📸 Image saved');
     } catch {
       notify('Could not create image');
@@ -24,6 +25,10 @@ export default function Stumps({ day, dayNum, notify, resetDay }) {
       <div className="stumps-hero">
         <div className="sh-day">Day {dayNum}</div>
         <div className="sh-title">Stumps 🏏</div>
+        <div className="sh-score"><b>{sum.score.total}</b> pts{group ? ` · ${group.name} in ${group.code}` : ''}</div>
+        <div className="sh-break">
+          Bingo {sum.score.bingo} · Predictions {sum.score.predictions} · Next Ball {sum.score.quick}
+        </div>
       </div>
 
       <div className="tiles">
@@ -32,6 +37,10 @@ export default function Stumps({ day, dayNum, notify, resetDay }) {
         <div className="tile"><span>Next Ball</span><b>{sum.qf.n ? `${sum.qf.acc}%` : '—'}</b><small>{sum.qf.correct}/{sum.qf.n} · best streak {sum.qf.best}</small></div>
         <div className="tile"><span>Log</span><b>{sum.logCount}</b><small>moments noted</small></div>
       </div>
+
+      <p className="hint left">
+        Day score: {SCORING.line} per bingo line, +{SCORING.fullHouse} per full house, your prediction scores added up, and {SCORING.correctCall} per correct Next Ball call.
+      </p>
 
       <div className="card">
         <h3>By session</h3>
@@ -61,7 +70,7 @@ export default function Stumps({ day, dayNum, notify, resetDay }) {
       </div>
 
       <button className="btn primary wide" onClick={share} disabled={busy}>{busy ? 'Making image…' : '📤 Share stumps card'}</button>
-      <button className="btn ghost wide" onClick={() => setPreview(preview ? null : drawSummary(dayNum, sum).toDataURL('image/png'))}>
+      <button className="btn ghost wide" onClick={() => setPreview(preview ? null : drawSummary(dayNum, sum, group).toDataURL('image/png'))}>
         {preview ? 'Hide preview' : '👀 Preview image'}
       </button>
       {preview && <img className="preview" src={preview} alt={`Stumps summary card for Day ${dayNum}`} />}

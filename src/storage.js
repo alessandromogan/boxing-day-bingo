@@ -1,4 +1,5 @@
 import { DAYS, SESSIONS } from './data.js';
+import { guessSession, testDayToday } from './clock.js';
 
 const KEY = 'boxing-day-bingo:v1';
 
@@ -16,20 +17,15 @@ export const emptyDay = () => ({
   log: []
 });
 
-export function guessSession(date = new Date()) {
-  // MCG Test hours: 10:30–12:30, 13:10–15:10, 15:30–17:30 (local time).
-  const mins = date.getHours() * 60 + date.getMinutes();
-  if (mins < 12 * 60 + 50) return 'morning';
-  if (mins < 15 * 60 + 20) return 'afternoon';
-  return 'evening';
-}
-
 export function initialState() {
   return {
     version: 1,
-    day: 1,
+    day: testDayToday() || 1,
     session: guessSession(),
     theme: 'sun',
+    custom: [],          // the player's own bingo squares
+    group: null,         // { code, name } when playing against mates
+    reminders: { on: true, water: null, sun: null },
     days: Object.fromEntries(DAYS.map((d) => [d, emptyDay()]))
   };
 }
@@ -53,7 +49,14 @@ export function load() {
         log: day.log || []
       };
     }
-    return { ...base, day: s.day || 1, theme: s.theme || 'sun', session: guessSession() };
+    return {
+      ...base,
+      day: testDayToday() || s.day || 1,
+      theme: s.theme || 'sun',
+      custom: Array.isArray(s.custom) ? s.custom : [],
+      group: s.group || null,
+      reminders: { ...base.reminders, ...(s.reminders || {}) }
+    };
   } catch {
     return initialState();
   }

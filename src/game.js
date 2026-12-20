@@ -9,16 +9,68 @@ export function shuffle(arr) {
   return a;
 }
 
-export function newCard(exclude = []) {
-  // Prefer moments not already on today's other cards.
-  const fresh = POOL.filter((p) => !exclude.includes(p));
-  const pool = fresh.length >= 24 ? fresh : POOL;
-  const picks = shuffle(pool).slice(0, 24);
-  picks.splice(12, 0, FREE);
-  const marked = Array(25).fill(false);
-  marked[12] = true;
-  return { cells: picks, marked, linesCelebrated: 0, fullCelebrated: false };
+// ---- Seeded randomness so mates on the same code get the same squares ----
+function hash(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
 }
+function rng(seed) {
+  let a = hash(seed);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(arr, seed) {
+  const r = rng(seed);
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const SESSION_INDEX = { morning: 0, afternoon: 1, evening: 2 };
+export const MAX_CUSTOM_PER_CARD = 8;
+
+const withFree = (cells) => { const c = [...cells]; c.splice(12, 0, FREE); return c; };
+const blankMarks = () => { const m = Array(25).fill(false); m[12] = true; return m; };
+
+/**
+ * Deal a card.
+ * - Mates game: every player on the same code gets the same 24 squares for a session,
+ *   but each player's own arrangement (seeded by their name), so lines complete differently.
+ * - Solo: random squares, preferring ones not on today's other cards, plus up to 8 of your own.
+ */
+export function newCard({ exclude = [], custom = [], group = null, day = 1, session = 'morning' } = {}) {
+  if (group?.code) {
+    const code = normaliseCode(group.code);
+    const daySquares = seededShuffle(POOL, `${code}|day${day}`);
+    const k = SESSION_INDEX[session] ?? 0;
+    const squares = daySquares.slice(k * 24, k * 24 + 24);
+    const who = (group.name || '').trim().toLowerCase();
+    const cells = seededShuffle(squares, `${code}|day${day}|${session}|${who}`);
+    return { cells: withFree(cells), marked: blankMarks(), linesCelebrated: 0, fullCelebrated: false, group: code };
+  }
+  const mine = shuffle(custom).slice(0, MAX_CUSTOM_PER_CARD);
+  const fresh = POOL.filter((p) => !exclude.includes(p));
+  const pool = fresh.length >= 24 - mine.length ? fresh : POOL;
+  const picks = shuffle([...mine, ...shuffle(pool).slice(0, 24 - mine.length)]);
+  return { cells: withFree(picks), marked: blankMarks(), linesCelebrated: 0, fullCelebrated: false, group: null };
+}
+
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const newGroupCode = () => Array.from({ length: 5 }, () => CODE_LETTERS[(Math.random() * CODE_LETTERS.length) | 0]).join('');
+export const normaliseCode = (c) => c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
 export const LINES = [
   ...[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((c) => r * 5 + c)),
@@ -62,3 +114,12 @@ export const timeStamp = (t) =>
 export const buzz = (p = 15) => {
   try { navigator.vibrate?.(p); } catch { /* ignore */ }
 };
+
+// One number to compare with mates at stumps.
+export const SCORING = { line: 10, fullHouse: 30, correctCall: 2 };
+export function dayScore({ totalLines, fullHouses, preds, qf }) {
+  const bingo = totalLines * SCORING.line + fullHouses * SCORING.fullHouse;
+  const predictions = preds.reduce((a, p) => a + (p.scored ? p.score : 0), 0);
+  const quick = qf.correct * SCORING.correctCall;
+  return { bingo, predictions, quick, total: bingo + predictions + quick };
+}

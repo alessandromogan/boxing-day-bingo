@@ -1,5 +1,5 @@
 import { SESSIONS } from './data.js';
-import { bingoStats, scorePrediction, quickfireStats, completedLines, timeStamp } from './game.js';
+import { bingoStats, scorePrediction, quickfireStats, completedLines, timeStamp, dayScore } from './game.js';
 
 export function summarise(day) {
   const bingo = SESSIONS.map((s) => ({ ...s, card: day.bingo[s.id], ...bingoStats(day.bingo[s.id]) }));
@@ -12,7 +12,7 @@ export function summarise(day) {
   const qf = quickfireStats(day.quickfire);
   const starred = day.log.filter((l) => l.star);
   const highlights = (starred.length ? starred : day.log.filter((l) => l.tag).length ? day.log.filter((l) => l.tag) : day.log).slice(-5);
-  return {
+  const out = {
     bingo,
     totalLines: bingo.reduce((a, b) => a + b.lines, 0),
     fullHouses: bingo.filter((b) => b.full).length,
@@ -23,6 +23,8 @@ export function summarise(day) {
     highlights,
     logCount: day.log.length
   };
+  out.score = dayScore(out);
+  return out;
 }
 
 // ---------- Shareable image (drawn on canvas, works offline) ----------
@@ -52,7 +54,7 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 
-export function drawSummary(dayNum, sum) {
+export function drawSummary(dayNum, sum, group = null) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -76,6 +78,9 @@ export function drawSummary(dayNum, sum) {
   ctx.font = `600 32px ${FONT}`;
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.fillText('STUMPS 🏏', W - 70, 190);
+  ctx.fillStyle = GOLD;
+  ctx.font = `900 54px ${FONT}`;
+  ctx.fillText(`${sum.score.total} PTS`, W - 70, 255);
   ctx.textAlign = 'left';
 
   // Bingo mini-cards
@@ -147,14 +152,14 @@ export function drawSummary(dayNum, sum) {
   // Footer
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.font = `600 26px ${FONT}`;
-  ctx.fillText('Played live at the MCG', 70, H - 60);
+  ctx.fillText(group ? `${group.name} · mates game ${group.code}` : 'Played live at the MCG', 70, H - 60);
   ctx.textAlign = 'right';
   ctx.fillText(new Date().toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }), W - 70, H - 60);
   return c;
 }
 
-export async function shareImage(dayNum, sum) {
-  const canvas = drawSummary(dayNum, sum);
+export async function shareImage(dayNum, sum, group = null) {
+  const canvas = drawSummary(dayNum, sum, group);
   const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
   const file = new File([blob], `boxing-day-bingo-day${dayNum}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {

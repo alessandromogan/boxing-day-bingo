@@ -22,7 +22,9 @@ export const POOL = [
   'Seagull stops play', 'Drink spilled on a six', 'Barmy Army trumpet',
   'Crowd sings a fielder\'s name', 'Dance cam during drinks', 'Sight-screen delay',
   'Kid on shoulders on screen', 'Crowd boos a slow over', 'Covers come on',
-  'Commentator on screen', 'Hat blows onto the ground'
+  'Commentator on screen', 'Hat blows onto the ground', 'Crowd over 80,000',
+  'Security breaks up the beer snake', 'Christmas jumper on big screen', 'Fan dressed in full whites',
+  'Fielder plays along with Bay 13', 'Pie or hot dog cam'
 ];
 
 export const FREE = "FREE ⭐ You're at the 'G";
