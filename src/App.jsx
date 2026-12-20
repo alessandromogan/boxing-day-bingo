@@ -3,7 +3,7 @@ import { load, save, emptyDay } from './storage.js';
 import { DAYS, SESSIONS } from './data.js';
 import { confetti } from './confetti.js';
 import { buzz } from './game.js';
-import { breakStatus } from './clock.js';
+import Clock from './components/Clock.jsx';
 import Reminders from './components/Reminders.jsx';
 import Sheet from './components/Sheet.jsx';
 import Bingo from './components/Bingo.jsx';
@@ -53,7 +53,6 @@ export default function App() {
   const day = state.days[state.day];
   const showSession = tab === 'bingo' || tab === 'predict';
   const props = { day, dayNum: state.day, session: state.session, updateDay, notify, app: state, set };
-  const clock = breakStatus(new Date(now));
 
   return (
     <div className="app">
@@ -79,9 +78,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <button className="clock" onClick={() => notify('Scheduled: 10:30 start · lunch 12:30 · tea 15:10 · stumps 17:30')}>
-          <span aria-hidden>{clock.icon}</span> {clock.text}
-        </button>
+        <Clock notify={notify} />
       </header>
       <Reminders reminders={state.reminders} now={now} set={set} />
 

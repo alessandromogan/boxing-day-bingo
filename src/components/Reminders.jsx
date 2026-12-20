@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { duringPlayHours } from '../clock.js';
+import { duringPlayHours, testDayToday } from '../clock.js';
 
 const HOUR = 60 * 60 * 1000;
 export const REMINDERS = {
@@ -10,7 +10,8 @@ export const REMINDERS = {
 // Shows a nudge while the app is open during play. Phones don't run web apps in the
 // background, so these only appear when you open the app.
 export default function Reminders({ reminders, now, set }) {
-  const live = reminders.on && duringPlayHours(new Date(now));
+  // Only on Test days (26–30 Dec), during play hours.
+  const live = reminders.on && testDayToday(new Date(now)) != null && duringPlayHours(new Date(now));
 
   useEffect(() => {
     if (!live) return;

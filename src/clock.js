@@ -1,13 +1,14 @@
 // Everything time-related runs on Melbourne time, whatever the phone is set to.
 const fmt = new Intl.DateTimeFormat('en-AU', {
   timeZone: 'Australia/Melbourne', hourCycle: 'h23',
-  hour: 'numeric', minute: 'numeric', month: 'numeric', day: 'numeric'
+  hour: 'numeric', minute: 'numeric', second: 'numeric', month: 'numeric', day: 'numeric', year: 'numeric'
 });
 
 export function melbourne(date = new Date()) {
   const p = Object.fromEntries(fmt.formatToParts(date).map((x) => [x.type, x.value]));
   const h = Number(p.hour) % 24;
-  return { mins: h * 60 + Number(p.minute), month: Number(p.month), date: Number(p.day) };
+  const mins = h * 60 + Number(p.minute);
+  return { mins, secs: mins * 60 + Number(p.second), month: Number(p.month), date: Number(p.day), year: Number(p.year) };
 }
 
 // Scheduled MCG Test hours. Rain, slow over rates and the like can shift these.
@@ -27,18 +28,50 @@ export function testDayToday(date = new Date()) {
   return month === 12 && d >= 26 && d <= 30 ? d - 25 : null;
 }
 
-const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`);
+// First ball of the Boxing Day Test: 10:30 on 26 Dec in Melbourne. Melbourne is always on
+// daylight time (UTC+11) in December, so that's 23:30 UTC on the 25th.
+const firstBall = (year) => Date.UTC(year, 11, 25, 23, 30);
+// Day 5 stumps: 17:30 on 30 Dec = 06:30 UTC on the 30th.
+const testOver = (year) => Date.UTC(year, 11, 30, 6, 30);
 
-export function breakStatus(date = new Date()) {
-  const t = melbourne(date).mins;
-  const S = SCHEDULE;
-  if (t < S.start) return { icon: '🏏', text: `Play starts in ${dur(S.start - t)}` };
-  if (t < S.lunch) return { icon: '🍽️', text: `Lunch in ${dur(S.lunch - t)}` };
-  if (t < S.resume1) return { icon: '🍽️', text: `Lunch · play resumes in ${dur(S.resume1 - t)}` };
-  if (t < S.tea) return { icon: '☕', text: `Tea in ${dur(S.tea - t)}` };
-  if (t < S.resume2) return { icon: '☕', text: `Tea · play resumes in ${dur(S.resume2 - t)}` };
-  if (t < S.stumps) return { icon: '🏁', text: `Stumps in ${dur(S.stumps - t)}` };
-  return { icon: '🌙', text: 'Stumps · play starts 10:30 tomorrow' };
+/**
+ * What the header clock shows right now:
+ * - before the Test (or after it ends): a countdown to next Boxing Day's first ball
+ * - during the Test: the next scheduled break, with seconds remaining
+ */
+export function clockStatus(date = new Date()) {
+  const now = date.getTime();
+  const { year, secs: t } = melbourne(date);
+  const thisYear = firstBall(year);
+  if (now < thisYear || now >= testOver(year)) {
+    const target = now < thisYear ? thisYear : firstBall(year + 1);
+    return { kind: 'countdown', remaining: Math.max(0, Math.floor((target - now) / 1000)) };
+  }
+  const S = Object.fromEntries(Object.entries(SCHEDULE).map(([k, m]) => [k, m * 60]));
+  const at = (icon, label, until) => ({ kind: 'break', icon, label, remaining: until - t });
+  if (t < S.start) return at('🏏', 'Play starts in', S.start);
+  if (t < S.lunch) return at('🍽️', 'Lunch in', S.lunch);
+  if (t < S.resume1) return at('🍽️', 'Lunch · play resumes in', S.resume1);
+  if (t < S.tea) return at('☕', 'Tea in', S.tea);
+  if (t < S.resume2) return at('☕', 'Tea · play resumes in', S.resume2);
+  if (t < S.stumps) return at('🏁', 'Stumps in', S.stumps);
+  return { kind: 'done', icon: '🌙', label: 'Stumps · play starts 10:30 tomorrow' };
+}
+
+export function splitTime(total) {
+  return {
+    days: Math.floor(total / 86400),
+    hours: Math.floor((total % 86400) / 3600),
+    mins: Math.floor((total % 3600) / 60),
+    secs: total % 60
+  };
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+export function hms(total) {
+  const { days, hours, mins, secs } = splitTime(total);
+  const h = days * 24 + hours;
+  return h > 0 ? `${h}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
 }
 
 export const duringPlayHours = (date = new Date()) => {
