@@ -39,8 +39,40 @@ export function seededShuffle(arr, seed) {
   return a;
 }
 
-const SESSION_INDEX = { morning: 0, afternoon: 1, evening: 2 };
 export const MAX_CUSTOM_PER_CARD = 8;
+
+/**
+ * The 24 squares every mate on `code` gets for a session.
+ * Each square is ranked by its own hash, so adding or removing a square from the pool only
+ * changes a square or two (rather than reshuffling everything). Sessions don't repeat squares.
+ */
+export function groupSquares(code, day, session) {
+  const c = normaliseCode(code);
+  const taken = new Set();
+  for (const s of ['morning', 'afternoon', 'evening']) {
+    const pick = POOL
+      .filter((sq) => !taken.has(sq))
+      .map((sq) => [hash(`${c}|day${day}|${s}|${sq}`), sq])
+      .sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1))
+      .slice(0, 24)
+      .map((x) => x[1]);
+    if (s === session) return pick;
+    pick.forEach((sq) => taken.add(sq));
+  }
+  return [];
+}
+
+// Short code from a card's squares (not their layout): mates with the same check have the same squares.
+export function cardCheck(cells) {
+  const h = hash(cells.filter((c) => c !== FREE).sort().join('|'));
+  const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return [0, 5, 10, 15].map((sh) => L[(h >>> sh) & 31]).join('');
+}
+
+export const sameSquares = (cells, squares) => {
+  const a = cells.filter((c) => c !== FREE);
+  return a.length === squares.length && squares.every((sq) => a.includes(sq));
+};
 
 const withFree = (cells) => { const c = [...cells]; c.splice(12, 0, FREE); return c; };
 const blankMarks = () => { const m = Array(25).fill(false); m[12] = true; return m; };
@@ -54,9 +86,7 @@ const blankMarks = () => { const m = Array(25).fill(false); m[12] = true; return
 export function newCard({ exclude = [], custom = [], group = null, day = 1, session = 'morning' } = {}) {
   if (group?.code) {
     const code = normaliseCode(group.code);
-    const daySquares = seededShuffle(POOL, `${code}|day${day}`);
-    const k = SESSION_INDEX[session] ?? 0;
-    const squares = daySquares.slice(k * 24, k * 24 + 24);
+    const squares = groupSquares(code, day, session);
     const who = (group.name || '').trim().toLowerCase();
     const cells = seededShuffle(squares, `${code}|day${day}|${session}|${who}`);
     return { cells: withFree(cells), marked: blankMarks(), linesCelebrated: 0, fullCelebrated: false, group: code };

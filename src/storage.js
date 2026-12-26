@@ -1,5 +1,5 @@
 import { DAYS, SESSIONS, POOL, RENAMED, REMOVED } from './data.js';
-import { seededShuffle, shuffle } from './game.js';
+import { seededShuffle, shuffle, newCard, groupSquares, sameSquares } from './game.js';
 import { guessSession, testDayToday } from './clock.js';
 
 const KEY = 'boxing-day-bingo:v1';
@@ -83,6 +83,16 @@ export function load() {
       };
     }
     fixOldCards(base.days);
+    // Mates cards with nothing ticked yet: re-deal so they match what everyone on the code gets now.
+    if (s.group?.code) {
+      for (const d of DAYS) for (const ses of SESSIONS) {
+        const c = base.days[d].bingo[ses.id];
+        const untouched = c && c.marked.filter(Boolean).length === 1;
+        if (untouched && c.group === s.group.code && !sameSquares(c.cells, groupSquares(c.group, d, ses.id))) {
+          base.days[d].bingo[ses.id] = newCard({ group: s.group, day: d, session: ses.id });
+        }
+      }
+    }
     // Saves from before "My days" existed: going Days 2–5, so clear anything on Day 1.
     let myDays = Array.isArray(s.myDays) && s.myDays.length ? [...s.myDays].sort() : null;
     if (!myDays) { myDays = DEFAULT_MY_DAYS; base.days[1] = emptyDay(); }

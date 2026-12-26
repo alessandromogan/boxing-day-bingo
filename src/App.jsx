@@ -141,6 +141,7 @@ export default function App() {
             <input type="checkbox" role="switch" checked={state.theme === 'night'}
               onChange={(e) => set((n) => { n.theme = e.target.checked ? 'night' : 'sun'; })} />
           </label>
+          <p className="hint left">App version <b>{__APP_VERSION__}</b>. Mates should all be on the same version.</p>
           <p className="hint left">Break countdown uses the scheduled MCG times (Melbourne time). Rain or slow over rates can move them.</p>
         </Sheet>
       )}

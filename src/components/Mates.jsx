@@ -24,6 +24,7 @@ export default function Mates({ group, onJoin, onLeave, onClose, notify }) {
           <b>How it works</b>
           <ul>
             <li>Everyone on this code gets the <b>same squares</b> each session, but in <b>their own layout</b>, so lines land differently.</li>
+            <li>Your card shows a <b>check code</b> next to the game code. If yours matches your mates', you've got the same squares. If it doesn't, someone needs to update: open the app with signal, then close and reopen it.</li>
             <li>At stumps, everyone shares their Stumps card. Highest <b>Day score</b> wins.</li>
             <li>Works offline: nothing is sent anywhere. The code does the matching.</li>
           </ul>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SESSIONS, FREE, DAYS, soft } from '../data.js';
-import { newCard, completedLines, buzz } from '../game.js';
+import { newCard, completedLines, buzz, groupSquares, sameSquares, cardCheck } from '../game.js';
 import MySquares from './MySquares.jsx';
 import Mates from './Mates.jsx';
 
@@ -24,7 +24,7 @@ export default function Bingo({ day, dayNum, session, updateDay, notify, app, se
   const inLine = new Set(lines.flat());
   const full = card.marked.every(Boolean);
   const count = markedCount(card);
-  const offGroup = group && card.group !== group.code;
+  const offGroup = group && (card.group !== group.code || !sameSquares(card.cells, groupSquares(group.code, dayNum, session)));
 
   const toggle = (i) => {
     if (i === 12) return;
@@ -70,7 +70,7 @@ export default function Bingo({ day, dayNum, session, updateDay, notify, app, se
     <section>
       {offGroup && (
         <div className="banner">
-          <span>This card has marks, so it wasn't swapped for your mates card ({group.code}).</span>
+          <span>This card doesn't match your mates' card for {group.code}. It has ticks, so it wasn't swapped automatically.</span>
           <button className="btn primary" onClick={() => { if (confirm('Switch to the mates card? Marks on this card will be lost.')) makeCard(); }}>Switch</button>
         </div>
       )}
@@ -79,7 +79,7 @@ export default function Bingo({ day, dayNum, session, updateDay, notify, app, se
         <div className="pill-stat"><b>{count}</b>/24 marked</div>
         <div className={`pill-stat ${lines.length ? 'gold' : ''}`}><b>{lines.length}</b> {lines.length === 1 ? 'line' : 'lines'}</div>
         {full && <div className="pill-stat gold"><b>🏆</b> Full house</div>}
-        {card.group && <div className="pill-stat">👥 {card.group}</div>}
+        {card.group && <div className="pill-stat" title="Mates with the same check code have the same squares">👥 {card.group} · check <b>{cardCheck(card.cells)}</b></div>}
       </div>
 
       <div className="grid" role="grid" aria-label="Bingo card">
