@@ -29,7 +29,7 @@ function rng(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function seededShuffle(arr, seed) {
+export function seededShuffle(arr, seed) {
   const r = rng(seed);
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {

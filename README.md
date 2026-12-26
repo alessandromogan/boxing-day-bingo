@@ -2,7 +2,7 @@
 
 A play-along companion game for a day at the Boxing Day Test at the MCG. It doesn't keep score of the match; it's a game to play while you watch.
 
-- **Bingo**: a 5×5 card per session (Morning / Afternoon / Evening), dealt from 77 cricket and crowd moments. Lines and full house set off confetti.
+- **Bingo**: a 5×5 card per session (Morning / Afternoon / Evening), dealt from 73 cricket and crowd moments. Lines and full house set off confetti.
 - **Predict**: before the session, lock in runs, wickets, next batter out and a wildcard. At the break, enter what happened and get a score out of 100 (runs 40, wickets 25, next out 20, wildcard 15).
 - **Next Ball**: call Dot / Run / Boundary / Wicket, then tap what happened. Tracks streak, best streak and accuracy.
 - **Log**: quick notes with automatic timestamps and emoji tags. ★ star the big moments.
