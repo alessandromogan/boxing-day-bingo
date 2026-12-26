@@ -66,6 +66,20 @@ export default function Bingo({ day, dayNum, session, updateDay, notify, app, se
     notify(`👥 Playing game ${g.code}`);
   };
 
+  const leave = () => {
+    // Untouched mates cards become fresh solo cards; ticked ones keep their squares and ticks.
+    set((n) => {
+      n.group = null;
+      for (const dn of DAYS) {
+        const d = n.days[dn];
+        for (const s of SESSIONS) {
+          const c = d.bingo[s.id];
+          if (c?.group && markedCount(c) === 0) d.bingo[s.id] = dealFor(d, dn, s.id, null);
+        }
+      }
+    });
+  };
+
   return (
     <section>
       {offGroup && (
@@ -79,7 +93,7 @@ export default function Bingo({ day, dayNum, session, updateDay, notify, app, se
         <div className="pill-stat"><b>{count}</b>/24 marked</div>
         <div className={`pill-stat ${lines.length ? 'gold' : ''}`}><b>{lines.length}</b> {lines.length === 1 ? 'line' : 'lines'}</div>
         {full && <div className="pill-stat gold"><b>🏆</b> Full house</div>}
-        {card.group && <div className="pill-stat" title="Mates with the same check code have the same squares">👥 {card.group} · check <b>{cardCheck(card.cells)}</b></div>}
+        {group && card.group === group.code && <div className="pill-stat" title="Mates with the same check code have the same squares">👥 {card.group} · check <b>{cardCheck(card.cells)}</b></div>}
       </div>
 
       <div className="grid" role="grid" aria-label="Bingo card">
@@ -114,7 +128,7 @@ export default function Bingo({ day, dayNum, session, updateDay, notify, app, se
       {sheet === 'mates' && (
         <Mates group={group} notify={notify} onClose={() => setSheet(null)}
           onJoin={(g) => { join(g); }}
-          onLeave={() => { set((n) => { n.group = null; }); setSheet(null); notify('Back to solo cards'); }} />
+          onLeave={() => { leave(); setSheet(null); notify('Left the game · back to solo cards'); }} />
       )}
     </section>
   );

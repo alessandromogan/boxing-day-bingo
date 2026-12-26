@@ -29,7 +29,7 @@ export default function Mates({ group, onJoin, onLeave, onClose, notify }) {
             <li>Works offline: nothing is sent anywhere. The code does the matching.</li>
           </ul>
         </div>
-        <button className="btn danger wide" onClick={() => { if (confirm('Leave this mates game? Your current cards stay; new ones go back to solo.')) onLeave(); }}>
+        <button className="btn danger wide" onClick={() => { if (confirm('Leave this mates game? Cards with nothing ticked go back to solo cards. Cards you\'ve ticked keep their squares and ticks.')) onLeave(); }}>
           Leave game
         </button>
       </Sheet>
