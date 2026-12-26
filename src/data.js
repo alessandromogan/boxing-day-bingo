@@ -7,7 +7,7 @@ export const POOL = [
   'Byes to the rope', '50 partnership', 'Batter walks', 'Batter charges the spinner',
   // Bowling & fielding
   'Clean bowled', 'LBW given', 'Caught behind', 'Stumping', 'Caught on the boundary', 'Diving catch',
-  'Dropped catch', 'Run out', 'Direct hit at the stumps', 
+  'Dropped catch', 'Run out', 'Direct hit at the stumps', 'No-ball wicket chalked off',
   'Bowler bowls 5 maidens', 'Bouncer barrage', 'Toe-crushing yorker', 'Hat-trick ball', 'Wicket first ball of a spell',
   'Wicket straight after drinks', 'Wicket just before a break', 'Spinner on before lunch',
   'Nightwatchman', 'Bowler celebrates too early', 'Bowler on knees appealing', 'Leg slip in place',
@@ -34,7 +34,7 @@ export const RENAMED = {
   'Commentator on screen': 'Famous face on big screen',
   'Streaker / pitch invader': 'Beer snake'
 };
-export const REMOVED = ['Free hit', 'No-ball wicket chalked off', 'Barmy Army trumpet', 'Crowd boos a slow over'];
+export const REMOVED = ['Free hit', 'Barmy Army trumpet', 'Crowd boos a slow over'];
 
 export const FREE = "FREE ⭐ You're at the 'G";
 
