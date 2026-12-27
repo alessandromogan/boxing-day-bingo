@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { clockStatus, splitTime, hms } from '../clock.js';
+import { clockStatus, splitTime, hms, scheduleFor, scheduleText, hhmm, testDayToday } from '../clock.js';
 
 // Ticks on the second boundary so the seconds change exactly when the phone's clock does.
 function useSecond() {
@@ -19,7 +19,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export default function Clock({ notify, firstDay = 1 }) {
   const st = clockStatus(useSecond(), firstDay);
-  const info = () => notify('Scheduled: 10:30 start · lunch 12:30 · tea 15:10 · stumps 17:30');
+  const info = () => notify(scheduleText(testDayToday() || firstDay));
 
   if (st.kind === 'countdown') {
     const t = splitTime(st.remaining);
@@ -33,7 +33,7 @@ export default function Clock({ notify, firstDay = 1 }) {
             <span key={label} className="cd-unit"><b>{i === 0 ? v : pad(v)}</b><small>{label}</small></span>
           ))}
         </span>
-        <span className="cd-label" aria-hidden>until {label} 🏏 first ball 10:30</span>
+        <span className="cd-label" aria-hidden>until {label} 🏏 first ball {hhmm(scheduleFor(st.day).start)}</span>
       </button>
     );
   }

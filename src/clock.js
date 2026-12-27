@@ -11,15 +11,18 @@ export function melbourne(date = new Date()) {
   return { mins, secs: mins * 60 + Number(p.second), month: Number(p.month), date: Number(p.day), year: Number(p.year) };
 }
 
-// Scheduled MCG Test hours. Rain, slow over rates and the like can shift these.
+// Scheduled MCG Test hours. Day 1 starts at 10:30; from Day 2 play starts at 10:00 and the
+// whole day moves 30 minutes earlier. Rain, slow over rates and the like can shift these.
 const T = (h, m) => h * 60 + m;
-export const SCHEDULE = { start: T(10, 30), lunch: T(12, 30), resume1: T(13, 10), tea: T(15, 10), resume2: T(15, 30), stumps: T(17, 30) };
-
-export function guessSession(date = new Date()) {
-  const { mins } = melbourne(date);
-  if (mins < SCHEDULE.lunch + 20) return 'morning';
-  if (mins < SCHEDULE.tea + 10) return 'afternoon';
-  return 'evening';
+const DAY1 = { start: T(10, 30), lunch: T(12, 30), resume1: T(13, 10), tea: T(15, 10), resume2: T(15, 30), stumps: T(17, 30) };
+export function scheduleFor(day = 1) {
+  const shift = day >= 2 ? -30 : 0;
+  return Object.fromEntries(Object.entries(DAY1).map(([k, m]) => [k, m + shift]));
+}
+export const hhmm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+export function scheduleText(day = 1) {
+  const S = scheduleFor(day);
+  return `Day ${day}: ${hhmm(S.start)} start · lunch ${hhmm(S.lunch)}–${hhmm(S.resume1)} · tea ${hhmm(S.tea)}–${hhmm(S.resume2)} · stumps ${hhmm(S.stumps)}`;
 }
 
 // Boxing Day Test runs 26–30 December: Day 1 is the 26th.
@@ -28,11 +31,21 @@ export function testDayToday(date = new Date()) {
   return month === 12 && d >= 26 && d <= 30 ? d - 25 : null;
 }
 
-// First ball of the Boxing Day Test: 10:30 on 26 Dec in Melbourne. Melbourne is always on
-// daylight time (UTC+11) in December, so that's 23:30 UTC on the 25th.
-const firstBall = (year) => Date.UTC(year, 11, 25, 23, 30);
-// Day 5 stumps: 17:30 on 30 Dec = 06:30 UTC on the 30th.
-const testOver = (year) => Date.UTC(year, 11, 30, 6, 30);
+export function guessSession(date = new Date()) {
+  const { mins } = melbourne(date);
+  const S = scheduleFor(testDayToday(date) || 2);
+  if (mins < S.lunch + 20) return 'morning';
+  if (mins < S.tea + 10) return 'afternoon';
+  return 'evening';
+}
+
+// First ball of a given Test day as a UTC instant. Melbourne is always on daylight time
+// (UTC+11) in December, so 10:30 on 26 Dec is 23:30 UTC on the 25th.
+// Midnight starting a Test day in Melbourne, as a UTC instant (Day 1 = 26 Dec).
+const dayStart = (year, day) => Date.UTC(year, 11, 25 + day) - 11 * 3600000;
+const firstBall = (year, day = 1) => dayStart(year, day) + scheduleFor(day).start * 60000;
+// Day 5 stumps (30 Dec), as a UTC instant.
+const testOver = (year) => dayStart(year, 5) + scheduleFor(5).stumps * 60000;
 
 /**
  * What the header clock shows right now:
@@ -43,13 +56,14 @@ export function clockStatus(date = new Date(), firstDay = 1) {
   const now = date.getTime();
   const { year, secs: t } = melbourne(date);
   // Count down to the first ball of the first day you're going.
-  const start = (y) => firstBall(y) + (firstDay - 1) * 86400000;
+  const start = (y) => firstBall(y, firstDay);
   const thisYear = start(year);
   if (now < thisYear || now >= testOver(year)) {
     const target = now < thisYear ? thisYear : start(year + 1);
     return { kind: 'countdown', day: firstDay, remaining: Math.max(0, Math.floor((target - now) / 1000)) };
   }
-  const S = Object.fromEntries(Object.entries(SCHEDULE).map(([k, m]) => [k, m * 60]));
+  const day = testDayToday(date) || 1;
+  const S = Object.fromEntries(Object.entries(scheduleFor(day)).map(([k, m]) => [k, m * 60]));
   const at = (icon, label, until) => ({ kind: 'break', icon, label, remaining: until - t });
   if (t < S.start) return at('🏏', 'Play starts in', S.start);
   if (t < S.lunch) return at('🍽️', 'Lunch in', S.lunch);
@@ -57,7 +71,7 @@ export function clockStatus(date = new Date(), firstDay = 1) {
   if (t < S.tea) return at('☕', 'Tea in', S.tea);
   if (t < S.resume2) return at('☕', 'Tea · play resumes in', S.resume2);
   if (t < S.stumps) return at('🏁', 'Stumps in', S.stumps);
-  return { kind: 'done', icon: '🌙', label: 'Stumps · play starts 10:30 tomorrow' };
+  return { kind: 'done', icon: '🌙', label: `Stumps · play starts ${hhmm(scheduleFor(day + 1).start)} tomorrow` };
 }
 
 export function splitTime(total) {
@@ -78,5 +92,6 @@ export function hms(total) {
 
 export const duringPlayHours = (date = new Date()) => {
   const t = melbourne(date).mins;
-  return t >= SCHEDULE.start - 30 && t < SCHEDULE.stumps + 15;
+  const S = scheduleFor(testDayToday(date) || 1);
+  return t >= S.start - 30 && t < S.stumps + 15;
 };
