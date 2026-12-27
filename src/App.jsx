@@ -8,14 +8,14 @@ import Reminders from './components/Reminders.jsx';
 import Sheet from './components/Sheet.jsx';
 import Bingo from './components/Bingo.jsx';
 import Predictions from './components/Predictions.jsx';
-import Quickfire from './components/Quickfire.jsx';
+import Games from './components/Games.jsx';
 import DayLog from './components/DayLog.jsx';
 import Stumps from './components/Stumps.jsx';
 
 const TABS = [
   { id: 'bingo', label: 'Bingo', icon: '🎱' },
   { id: 'predict', label: 'Predict', icon: '🔮' },
-  { id: 'quick', label: 'Next Ball', icon: '⚡' },
+  { id: 'games', label: 'Games', icon: '🎮' },
   { id: 'log', label: 'Log', icon: '📝' },
   { id: 'stumps', label: 'Stumps', icon: '🏁' }
 ];
@@ -111,7 +111,7 @@ export default function App() {
       <main className="main">
         {tab === 'bingo' && <Bingo {...props} />}
         {tab === 'predict' && <Predictions {...props} />}
-        {tab === 'quick' && <Quickfire {...props} />}
+        {tab === 'games' && <Games {...props} />}
         {tab === 'log' && <DayLog {...props} />}
         {tab === 'stumps' && <Stumps {...props} resetDay={() => set((n) => { n.days[n.day] = emptyDay(); })} />}
       </main>

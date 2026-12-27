@@ -1,6 +1,7 @@
 import { DAYS, SESSIONS, POOL, RENAMED, REMOVED } from './data.js';
 import { seededShuffle, shuffle, newCard, groupSquares, sameSquares } from './game.js';
 import { guessSession, testDayToday } from './clock.js';
+import { emptyGames } from './games/logic.js';
 
 const KEY = 'boxing-day-bingo:v1';
 
@@ -59,6 +60,7 @@ export function initialState() {
     custom: [],          // the player's own bingo squares
     group: null,         // { code, name } when playing against mates
     reminders: { on: true, water: null, sun: null },
+    games: emptyGames(),
     days: Object.fromEntries(DAYS.map((d) => [d, emptyDay()]))
   };
 }
@@ -103,7 +105,8 @@ export function load() {
       theme: s.theme || 'sun',
       custom: Array.isArray(s.custom) ? s.custom : [],
       group: s.group || null,
-      reminders: { ...base.reminders, ...(s.reminders || {}) }
+      reminders: { ...base.reminders, ...(s.reminders || {}) },
+      games: { ...base.games, ...(s.games || {}), tally: { ...base.games.tally, ...(s.games?.tally || {}) } }
     };
   } catch {
     return initialState();

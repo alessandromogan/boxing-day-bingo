@@ -4,7 +4,12 @@ A play-along companion game for a day at the Boxing Day Test at the MCG. It does
 
 - **Bingo**: a 5×5 card per session (Morning / Afternoon / Evening), dealt from 74 cricket and crowd moments. Lines and full house set off confetti.
 - **Predict**: before the session, lock in runs, wickets, next batter out and a wildcard. At the break, enter what happened and get a score out of 100 (runs 40, wickets 25, next out 20, wildcard 15).
-- **Next Ball**: call Dot / Run / Boundary / Wicket, then tap what happened. Tracks streak, best streak and accuracy.
+- **Games** tab, with a running You vs (Dad/mate) scoreboard across games:
+  - **Next Ball**: call Dot / Run / Boundary / Wicket, then tap what happened. Tracks streak, best streak and accuracy.
+  - **Quiz Duel** (two phones, offline): start a quiz, share the 4-letter code, and both phones get the same 10 cricket questions (20 seconds each). Enter their score at the end. *Next round* gives both phones the same next quiz without a new code.
+  - **Hand Cricket** (one phone, passed between you): batter and bowler secretly pick 1–6. Same number = out, otherwise the batter scores their number. 1–3 overs each.
+  - **Over Call** (one phone): both guess the runs in the next over, closest wins the over, first to 5. A wicket call wins the over if one falls and loses it if not.
+  - **Reflex Catch** (one phone, take turns): tap as soon as the ball appears. Too early is a drop. Best of 3 each.
 - **Log**: quick notes with automatic timestamps and emoji tags. ★ star the big moments.
 - **Stumps**: an end-of-day summary with a Day score (10 per bingo line, +30 per full house, prediction scores added up, 2 per correct Next Ball call), shared as a 1080×1350 PNG (opens the phone's share sheet, or downloads the image).
 - **My squares**: add your own squares. Up to 8 of them go on every new card.

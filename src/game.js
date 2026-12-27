@@ -10,7 +10,7 @@ export function shuffle(arr) {
 }
 
 // ---- Seeded randomness so mates on the same code get the same squares ----
-function hash(str) {
+export function hash(str) {
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++) {
     h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
