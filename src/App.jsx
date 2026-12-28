@@ -4,6 +4,8 @@ import { DAYS, SESSIONS } from './data.js';
 import { confetti } from './confetti.js';
 import { buzz } from './game.js';
 import Clock from './components/Clock.jsx';
+import ScheduleEditor from './components/ScheduleEditor.jsx';
+import { setScheduleOverrides } from './clock.js';
 import Reminders from './components/Reminders.jsx';
 import Sheet from './components/Sheet.jsx';
 import Bingo from './components/Bingo.jsx';
@@ -64,6 +66,7 @@ export default function App() {
     });
   };
 
+  setScheduleOverrides(state.schedule); // keep the clock on the saved session times
   const day = state.days[state.day];
   const showSession = tab === 'bingo' || tab === 'predict';
   const props = { day, dayNum: state.day, session: state.session, updateDay, notify, app: state, set };
@@ -131,6 +134,7 @@ export default function App() {
               })}
             </div>
           </div>
+          <ScheduleEditor state={state} set={set} notify={notify} />
           <label className="switch-row">
             <span><b>Water & sunscreen reminders</b><small>Water every hour, sunscreen every 2 hours, during play. They pop up while the app is open.</small></span>
             <input type="checkbox" role="switch" checked={state.reminders.on}
@@ -141,8 +145,8 @@ export default function App() {
             <input type="checkbox" role="switch" checked={state.theme === 'night'}
               onChange={(e) => set((n) => { n.theme = e.target.checked ? 'night' : 'sun'; })} />
           </label>
+          <p className="hint left">Times are Melbourne time. Rain or slow over rates can move them on the day.</p>
           <p className="hint left">App version <b>{__APP_VERSION__}</b>. Mates should all be on the same version.</p>
-          <p className="hint left">Break countdown uses the scheduled MCG times (Melbourne time). Rain or slow over rates can move them.</p>
         </Sheet>
       )}
 

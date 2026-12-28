@@ -417,3 +417,11 @@ h3 { font-size: 18px; margin: 0 0 10px; font-weight: 900; text-transform: upperc
 .reflex-pad.wait { background: var(--green-deep); color: #fff; }
 .reflex-pad.go { background: var(--gold); color: var(--gold-ink); }
 .ball-big { font-size: 110px; line-height: 1; }
+
+/* ---------- v6: session times ---------- */
+.times { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.time-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border-radius: 12px; padding: 4px 6px 4px 14px; }
+.time-row span { font-weight: 800; }
+.time-row input { min-height: 48px; width: 176px; flex-shrink: 0; border-radius: 10px; border: 3px solid var(--edge); background: var(--bg); font-size: 18px; font-weight: 900; padding: 0 8px; text-align: center; }
+.err { color: var(--miss); font-weight: 800; margin: 0 0 8px; }
+.switch-row.col .btn { margin-top: 6px; }

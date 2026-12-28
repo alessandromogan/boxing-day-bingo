@@ -1,6 +1,6 @@
 import { DAYS, SESSIONS, POOL, RENAMED, REMOVED } from './data.js';
 import { seededShuffle, shuffle, newCard, groupSquares, sameSquares } from './game.js';
-import { guessSession, testDayToday } from './clock.js';
+import { guessSession, testDayToday, setScheduleOverrides } from './clock.js';
 import { emptyGames } from './games/logic.js';
 
 const KEY = 'boxing-day-bingo:v1';
@@ -61,6 +61,7 @@ export function initialState() {
     group: null,         // { code, name } when playing against mates
     reminders: { on: true, water: null, sun: null },
     games: emptyGames(),
+    schedule: {},        // per-day session time overrides, e.g. { 3: { start: 600, ... } }
     days: Object.fromEntries(DAYS.map((d) => [d, emptyDay()]))
   };
 }
@@ -70,6 +71,7 @@ export function load() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return initialState();
     const s = JSON.parse(raw);
+    setScheduleOverrides(s.schedule);
     const base = initialState();
     // Fill in anything missing (e.g. after an app update).
     for (const d of DAYS) {
@@ -106,6 +108,8 @@ export function load() {
       custom: Array.isArray(s.custom) ? s.custom : [],
       group: s.group || null,
       reminders: { ...base.reminders, ...(s.reminders || {}) },
+      schedule: s.schedule && typeof s.schedule === 'object' ? s.schedule : {},
+      session: guessSession(),
       games: { ...base.games, ...(s.games || {}), tally: { ...base.games.tally, ...(s.games?.tally || {}) } }
     };
   } catch {

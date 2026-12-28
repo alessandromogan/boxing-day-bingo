@@ -11,14 +11,25 @@ export function melbourne(date = new Date()) {
   return { mins, secs: mins * 60 + Number(p.second), month: Number(p.month), date: Number(p.day), year: Number(p.year) };
 }
 
-// Scheduled MCG Test hours. Day 1 starts at 10:30; from Day 2 play starts at 10:00 and the
-// whole day moves 30 minutes earlier. Rain, slow over rates and the like can shift these.
+// Scheduled MCG Test hours (minutes after midnight, Melbourne time).
+// Day 1: 10:30 start. From Day 2: 10:00 start with lunch still at 12:30 (a longer morning).
+// Any day can be changed in Settings; changes are stored as per-day overrides.
 const T = (h, m) => h * 60 + m;
+export const SCHEDULE_KEYS = ['start', 'lunch', 'resume1', 'tea', 'resume2', 'stumps'];
 const DAY1 = { start: T(10, 30), lunch: T(12, 30), resume1: T(13, 10), tea: T(15, 10), resume2: T(15, 30), stumps: T(17, 30) };
+const LATER = { ...DAY1, start: T(10, 0) };
+export const defaultSchedule = (day = 1) => ({ ...(day >= 2 ? LATER : DAY1) });
+
+let overrides = {};
+// Called by the app with the saved per-day times, e.g. { 3: { start: 600, ... } }.
+export function setScheduleOverrides(o) { overrides = o || {}; }
+
 export function scheduleFor(day = 1) {
-  const shift = day >= 2 ? -30 : 0;
-  return Object.fromEntries(Object.entries(DAY1).map(([k, m]) => [k, m + shift]));
+  const o = overrides[day];
+  return o && validSchedule(o) ? { ...o } : defaultSchedule(day);
 }
+export const validSchedule = (sch) =>
+  SCHEDULE_KEYS.every((k) => Number.isFinite(sch[k])) && SCHEDULE_KEYS.every((k, i) => i === 0 || sch[k] > sch[SCHEDULE_KEYS[i - 1]]);
 export const hhmm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 export function scheduleText(day = 1) {
   const S = scheduleFor(day);
